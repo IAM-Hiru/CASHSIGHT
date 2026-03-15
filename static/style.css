@@ -1,0 +1,2 @@
+/* style.css — global resets only; main styles are in templates */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }

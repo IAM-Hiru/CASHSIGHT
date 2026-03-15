@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CashSight — Connecting</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --green: #00ff88; --green-glow: rgba(0,255,136,0.4); --bg: #030a06; --border: rgba(0,255,136,0.2); }
+  body { background: var(--bg); display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Share Tech Mono', monospace; color: var(--green); overflow: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.12) 2px, rgba(0,0,0,0.12) 4px); pointer-events: none; z-index: 999; }
+  body::after { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(0,255,136,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,136,0.04) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; }
+  .terminal { width: 460px; display: flex; flex-direction: column; align-items: center; gap: 28px; animation: fadeIn 0.8s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .brand-title { font-family: 'Orbitron', sans-serif; font-size: 30px; font-weight: 900; letter-spacing: 6px; color: var(--green); text-shadow: 0 0 20px var(--green-glow), 0 0 40px var(--green-glow); text-align: center; }
+  .brand-sub { font-size: 10px; letter-spacing: 4px; color: rgba(0,255,136,0.45); margin-top: 6px; text-align: center; }
+  .atm-body { width: 150px; height: 200px; background: linear-gradient(160deg, #0a1a0e, #051009); border: 1px solid rgba(0,255,136,0.3); border-radius: 12px; display: flex; flex-direction: column; align-items: center; padding: 14px 12px; gap: 10px; box-shadow: 0 0 30px rgba(0,255,136,0.1); }
+  .atm-screen { width: 114px; height: 65px; background: #000; border: 1px solid rgba(0,255,136,0.4); border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+  .atm-screen-inner { font-size: 9px; color: var(--green); text-align: center; line-height: 1.7; }
+  .atm-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 96px; }
+  .key { width: 24px; height: 16px; background: #0a1a0e; border: 1px solid rgba(0,255,136,0.2); border-radius: 3px; animation: keyPulse 2s ease-in-out infinite; }
+  .key:nth-child(2){animation-delay:.1s}.key:nth-child(3){animation-delay:.2s}.key:nth-child(4){animation-delay:.3s}.key:nth-child(5){animation-delay:.4s}.key:nth-child(6){animation-delay:.5s}.key:nth-child(7){animation-delay:.6s}.key:nth-child(8){animation-delay:.7s}.key:nth-child(9){animation-delay:.8s}
+  @keyframes keyPulse { 0%,100%{background:#0a1a0e;box-shadow:none} 50%{background:#0d2412;box-shadow:0 0 6px rgba(0,255,136,0.3)} }
+  .atm-slot { width: 88px; height: 8px; background: #000; border: 1px solid rgba(0,255,136,0.3); border-radius: 2px; overflow: hidden; position: relative; }
+  .cash-strip { position: absolute; top: 1px; left: -100%; width: 100%; height: 6px; background: linear-gradient(90deg, transparent, var(--green), transparent); animation: cashSlide 2s ease-in-out infinite; }
+  @keyframes cashSlide { 0%{left:-100%} 50%{left:100%} 100%{left:-100%} }
+  .status-log { width: 100%; background: rgba(0,10,5,0.8); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; min-height: 82px; }
+  .log-line { font-size: 11px; color: rgba(0,255,136,0.5); line-height: 1.9; opacity: 0; }
+  .log-line.show { animation: logAppear 0.3s ease forwards; }
+  .log-line.active { color: var(--green); }
+  @keyframes logAppear { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+  .progress-wrap { width: 100%; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 10px; color: rgba(0,255,136,0.5); margin-bottom: 6px; letter-spacing: 1px; }
+  .progress-bar { width: 100%; height: 3px; background: rgba(0,255,136,0.1); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); box-shadow: 0 0 8px var(--green-glow); border-radius: 2px; width: 0%; transition: width 0.4s ease; }
+</style>
+</head>
+<body>
+<div class="terminal">
+  <div>
+    <div class="brand-title">CASHSIGHT</div>
+    <div class="brand-sub">ATM DEMAND FORECAST SYSTEM</div>
+  </div>
+  <div class="atm-body">
+    <div class="atm-screen"><div class="atm-screen-inner" id="screenText">INITIALIZING<br>SYSTEM...</div></div>
+    <div class="atm-keypad"><div class="key"></div><div class="key"></div><div class="key"></div><div class="key"></div><div class="key"></div><div class="key"></div><div class="key"></div><div class="key"></div><div class="key"></div></div>
+    <div class="atm-slot"><div class="cash-strip"></div></div>
+  </div>
+  <div class="status-log" id="statusLog"></div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>SYSTEM BOOT</span><span id="pctLabel">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+<script>
+  const logs = [
+    {text:'> Initializing forecast engine...',delay:400},
+    {text:'> Loading ML model weights...',delay:1000},
+    {text:'> Connecting to ATM network...',delay:1600},
+    {text:'> Calibrating demand parameters...',delay:2200},
+    {text:'> System ready. Launching dashboard...',delay:2800},
+  ];
+  const screens = ['LOADING\nMODEL...','NETWORK\nOK','DATA\nREADY','LAUNCH\nSOON'];
+  const logEl = document.getElementById('statusLog');
+  const fill = document.getElementById('progressFill');
+  const pct = document.getElementById('pctLabel');
+  const screen = document.getElementById('screenText');
+  logs.forEach((log,i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'log-line active';
+      div.textContent = log.text;
+      logEl.appendChild(div);
+      setTimeout(() => div.classList.add('show'), 10);
+      setTimeout(() => div.classList.remove('active'), 400);
+      const p = Math.round(((i+1)/logs.length)*100);
+      fill.style.width = p+'%'; pct.textContent = p+'%';
+      if(screens[i]) screen.innerHTML = screens[i].replace('\n','<br>');
+    }, log.delay);
+  });
+  setTimeout(() => { window.location.href = '/home'; }, 3800);
+</script>
+</body>
+</html>

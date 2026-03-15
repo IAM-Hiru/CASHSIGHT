@@ -1,0 +1,93 @@
+╔══════════════════════════════════════════════════════════════╗
+║           CASHSIGHT — DEPLOYMENT GUIDE                      ║
+║           Follow these steps in order                        ║
+╚══════════════════════════════════════════════════════════════╝
+
+Everything in this folder is ready. You only need to:
+  1. Create a GitHub account (if you don't have one)
+  2. Create a Render account (if you don't have one)
+  3. Run the commands below in your terminal
+  4. Click a few buttons on Render
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1 — Create a GitHub repo
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Go to https://github.com → sign in
+2. Click the "+" icon (top right) → "New repository"
+3. Name it:  cashsight
+4. Keep it Public
+5. Do NOT tick "Add README" or anything else
+6. Click "Create repository"
+7. GitHub will show you a page — keep it open, you'll need the URL
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2 — Install Git (if not already installed)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Download from:  https://git-scm.com/downloads
+Install with all default settings.
+
+Check it's working — open Command Prompt or Terminal and run:
+  git --version
+You should see something like:  git version 2.x.x
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3 — Push this folder to GitHub
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Open terminal / Command Prompt.
+Navigate into this folder:
+
+  cd path\to\cashsight_deploy        ← Windows
+  cd path/to/cashsight_deploy        ← Mac/Linux
+
+Then run these commands ONE BY ONE:
+
+  git init
+  git add .
+  git commit -m "first commit"
+  git branch -M main
+  git remote add origin https://github.com/YOUR_USERNAME/cashsight.git
+  git push -u origin main
+
+  ⚠️  Replace YOUR_USERNAME with your actual GitHub username
+  ⚠️  Git will ask for your GitHub username and password
+      (use a Personal Access Token as password — see GitHub docs if unsure)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 4 — Deploy on Render
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Go to https://render.com → sign up with GitHub (click "Sign up with GitHub")
+2. Click "New +" → "Web Service"
+3. Click "Connect a repository" → select "cashsight"
+4. Fill in the form:
+
+   Name:            cashsight
+   Runtime:         Python 3
+   Build Command:   pip install -r requirements.txt
+   Start Command:   gunicorn app:app
+   Instance Type:   Free  ← make sure this is selected!
+
+5. Scroll down and click "Create Web Service"
+6. Wait 3–5 minutes while it builds (you'll see a live log)
+7. When you see "Your service is live" — done! ✅
+
+Your app will be live at:
+  https://cashsight.onrender.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NOTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Free tier sleeps after 15 min of no traffic — first visit may take 30 sec to wake up
+• To update your app later: make changes, then run  git add . && git commit -m "update" && git push
+  Render will automatically redeploy!
+
+╔══════════════════════════════════════════════════════════════╗
+║  Files in this folder (all ready, nothing to change):        ║
+║                                                              ║
+║  app.py                  ← Flask server (path fixed)         ║
+║  model.py                ← ML model (path fixed)             ║
+║  requirements.txt        ← Dependencies for Render           ║
+║  render.yaml             ← Render auto-config                ║
+║  .gitignore              ← Excludes junk files from Git      ║
+║  atm_cash_demand_dataset.csv                                 ║
+║  templates/  static/                                         ║
+╚══════════════════════════════════════════════════════════════╝
